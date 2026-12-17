@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run Rust tests
+        run: cargo test --locked
+      - name: Check shell scripts
+        run: |
+          bash -n raycast-scripts/c200-fov.sh raycast-scripts/c200-zoom.sh raycast-scripts/c200-pantilt.sh
+          sh -n install.sh uninstall.sh build_menu_app.sh
+      - name: Build menu app
+        run: ./build_menu_app.sh
+      - name: Validate app
+        run: |
+          plutil -lint "build/C200 Keeper.app/Contents/Info.plist"
+          codesign --verify --deep --strict "build/C200 Keeper.app"
